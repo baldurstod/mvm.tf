@@ -1,17 +1,18 @@
 package main
 
 import (
-	"github.com/gorilla/mux"
 	"io/fs"
 	"log"
-	"mvm.tf"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/gorilla/mux"
+	assets "mvm.tf"
 )
 
-var UseEmbed = "true"
+var ReleaseMode = "true"
 
 func startServer(config *Config) {
 	store = initStore(config)
@@ -31,7 +32,7 @@ func initHandlers(config *Config) *mux.Router {
 
 	var useFS fs.FS
 
-	if UseEmbed == "true" {
+	if ReleaseMode == "true" {
 		fsys := fs.FS(assetsFs)
 		useFS, _ = fs.Sub(fsys, "build/client")
 	} else {

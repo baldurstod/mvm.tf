@@ -1,6 +1,7 @@
 {
   "name": "mvm.tf",
   "version": "0.0.1",
+	"type": "module",
   "description": "Client code for mvm.tf",
   "devDependencies": {
     "@rollup/plugin-image": "^3.0.3",
