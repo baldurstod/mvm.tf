@@ -8,6 +8,9 @@ build:
 run: build
 	dist/${BINARY_NAME}
 
+pop:
+	gzip ./population/*.pop
+
 prod:
 	go env -w CGO_ENABLED=0
 	@echo 'Bundling mvm.tf'
