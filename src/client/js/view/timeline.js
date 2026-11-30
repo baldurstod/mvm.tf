@@ -41,7 +41,7 @@ export class TimelineView {
 			return;
 		}
 
-		this.#htmlElement.innerHTML = '';
+		this.#htmlElement.replaceChildren();
 		this.#htmlWaves.clear();
 		let wave = 0;
 		for(const child of entity.getChilds()) {

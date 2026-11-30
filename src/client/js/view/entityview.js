@@ -358,7 +358,7 @@ export class EntityView {
 	static #populateWhere(map) {
 		console.info('populateWhere', map);
 
-		this.#htmlWhereDataList.innerHTML = '';
+		this.#htmlWhereDataList.replaceChildren();
 		for (const spawn of map.spawns) {
 			createElement('option', {
 				innerText: spawn,
@@ -371,7 +371,7 @@ export class EntityView {
 	static #populateTag(map) {
 		console.info('populateTag', map);
 
-		this.#htmlTagDataList.innerHTML = '';
+		this.#htmlTagDataList.replaceChildren();
 		for (const spawn of map.tags) {
 			createElement('option', {
 				innerText: spawn,
