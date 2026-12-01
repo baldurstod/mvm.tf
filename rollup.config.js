@@ -1,13 +1,14 @@
+import image from '@rollup/plugin-image';
+import json from '@rollup/plugin-json';
+import nodeResolve from '@rollup/plugin-node-resolve';
+import replace from '@rollup/plugin-replace';
+import terser from '@rollup/plugin-terser';
+import typescript from '@rollup/plugin-typescript';
+import url from '@rollup/plugin-url';
 import fs from 'fs';
 import path from 'path';
-import nodeResolve from '@rollup/plugin-node-resolve';
 import copy from 'rollup-plugin-copy';
-import terser from '@rollup/plugin-terser';
-import styles from 'rollup-plugin-styles';
-import json from '@rollup/plugin-json';
-import image from '@rollup/plugin-image';
-import replace from '@rollup/plugin-replace';
-import url from '@rollup/plugin-url';
+import css from 'rollup-plugin-import-css';
 
 const isProduction = process.env.BUILD === 'production';
 
@@ -15,7 +16,7 @@ writeIcons();
 writePopulation();
 
 export default (async () => ({
-	input: './src/client/js/application.js',
+	input: './src/client/ts/application.ts',
 	output: {
 		file: './build/client/js/application.js',
 		format: 'esm'
@@ -25,13 +26,8 @@ export default (async () => ({
 			preventAssignment: true,
 			__isProduction__: isProduction,
 		}),
-		styles({
-			url: false,
-			mode: [
-				'inject',
-				(varname) => `import { styleInject } from 'harmony-ui';styleInject(${varname});`
-			],
-		}),
+		typescript({ compilerOptions: { target: 'es2023' } }),
+		css(),
 		json({
 			compact: true,
 		}),
@@ -46,7 +42,7 @@ export default (async () => ({
 		copy({
 			copyOnce: true,
 			targets: [
-				{src: 'src/client/index.html', dest: 'build/client/'},
+				{ src: 'src/client/index.html', dest: 'build/client/' },
 			]
 		}),
 	],
@@ -69,7 +65,7 @@ function writeIcons() {
 	}
 	fileContent += '}\n';
 
-	fs.writeFile(`./src/client/js/view/elements/classicons.js`, Buffer.from(fileContent), async (err) => {if (err) throw err});
+	fs.writeFile(`./src/client/ts/view/elements/classicons.ts`, Buffer.from(fileContent), async (err) => { if (err) throw err });
 }
 
 
@@ -91,5 +87,5 @@ function writePopulation() {
 	fileContent += '}\n';
 
 
-	fs.writeFile(`./src/client/js/datas/compressedofficialpopulation.js`, Buffer.from(fileContent), async (err) => {if (err) throw err});
+	fs.writeFile(`./src/client/ts/datas/compressedofficialpopulation.ts`, Buffer.from(fileContent), async (err) => { if (err) throw err });
 }
