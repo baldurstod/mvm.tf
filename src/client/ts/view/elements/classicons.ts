@@ -53,7 +53,7 @@ import spy from '../../../img/classicons/leaderboard_class_spy.png';
 import tank from '../../../img/classicons/leaderboard_class_tank.png';
 import teleporter from '../../../img/classicons/leaderboard_class_teleporter.png';
 
-export const CLASS_ICONS = {
+export const CLASS_ICONS: Record<string, string> = {
 	demo: demo,
 	demo_bomber: demo_bomber,
 	demo_burst: demo_burst,

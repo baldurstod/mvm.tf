@@ -1,24 +1,23 @@
-import { createElement, updateElement } from 'harmony-ui';
+import { createElement, defineHarmonySelect, defineHarmonyTab, defineHarmonyTabGroup, HTMLHarmonyTabGroupElement, updateElement } from 'harmony-ui';
+import '../../css/wave.css';
+import wave from '../../json/attributes/wave.json';
+import { Entity } from '../population/entity';
+import { WaveSpawn } from '../population/wavespawn';
 import { EntityView } from './entityview';
 import { WaveSpawnView } from './wavespawnview';
 
-import '../../css/wave.css';
-
-import wave from '../../json/attributes/wave.json';
-
-defineHarmonySelect();
-defineHarmonyTab();
-defineHarmonyTabGroup();
-
 export class WaveView extends EntityView {
-	#htmlWaveSpawns;
+	#htmlWaveSpawns?: HTMLHarmonyTabGroupElement;
 	#htmlTabs = new Map();
 	#htmlWaveSpawnsViews = new Map();
-	constructor(entity) {
+	constructor(entity: Entity) {
 		super(wave, entity);
 	}
 
 	initHTML() {
+		defineHarmonySelect();
+		defineHarmonyTab();
+		defineHarmonyTabGroup();
 		const htmlElement = super.initHTML();
 		htmlElement.classList.add('mvm-wave');
 		this.#htmlWaveSpawns = createElement('harmony-tab-group', {
@@ -39,11 +38,11 @@ export class WaveView extends EntityView {
 			return;
 		}
 
-		this.#htmlWaveSpawns.clear();
+		this.#htmlWaveSpawns?.clear();
 		this.#htmlWaveSpawnsViews.clear();
 		let waveSpawn = 0;
-		for(const child of entity.getChilds()) {
-			if (!child.isWaveSpawn) {
+		for (const child of entity.getChilds()) {
+			if (!(child as WaveSpawn).isWaveSpawn) {
 				continue;
 			}
 			const waveSpawnView = new WaveSpawnView(child);
@@ -62,7 +61,7 @@ export class WaveView extends EntityView {
 			'data-text': '+',
 			parent: this.#htmlWaveSpawns,
 			events: {
-				click: event => {
+				click: (event: Event) => {
 					event.preventDefault();
 					entity.addNewWaveSpawn();
 				},
@@ -70,7 +69,7 @@ export class WaveView extends EntityView {
 		});
 	}
 
-	focusChildEntity(entity) {
+	focusChildEntity(entity: Entity) {
 		if (this.getEntity().isDescendant(entity)) {
 			for (const [child, htmlTab] of this.#htmlTabs) {
 				if (child.isDescendant(entity)) {

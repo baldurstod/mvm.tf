@@ -1,22 +1,24 @@
+import { JSONArray, JSONObject } from 'harmony-types';
 import { Controller } from '../controller';
 import { EVENT_ENTITY_UPDATED } from '../controllerevents';
 import { EntityAttribute } from './entityattribute';
 
 export class Entity {
-	#name;
-	#parent;
-	#childs = new Set();
-	#attributes = new Map();
-	constructor(name) {
+	isEntity = true as const;
+	#name: string;
+	#parent: Entity | null = null;
+	readonly #childs = new Set<Entity>();
+	readonly #attributes = new Map<string, EntityAttribute>();
+
+	constructor(name: string) {
 		this.#name = name;
-		this.isEntity = true;
-/*
-		this.declareAttribute('Where', true);
-		this.declareAttribute('Attributes', true);
-		this.declareAttribute('Item', true);
-		this.declareAttribute('Tag', true);
-		this.declareAttribute('TeleportWhere', true);
-		*/
+		/*
+				this.declareAttribute('Where', true);
+				this.declareAttribute('Attributes', true);
+				this.declareAttribute('Item', true);
+				this.declareAttribute('Tag', true);
+				this.declareAttribute('TeleportWhere', true);
+				*/
 
 		/*this.#attributes[Symbol.iterator] = function* () {
 			for (let [name, set] of this.entries()) {
@@ -36,7 +38,7 @@ export class Entity {
 	}
 
 	clear() {
-		this.#parent = undefined;
+		this.#parent = null;
 		this.#childs.clear();
 		this.#attributes.clear();
 	}
@@ -45,9 +47,9 @@ export class Entity {
 		return this.#parent;
 	}
 
-	isDescendant(entity) {
-		let current = entity;
-		while(current) {
+	isDescendant(entity: Entity): boolean {
+		let current: Entity | null = entity;
+		while (current) {
 			if (current == this) {
 				return true;
 			}
@@ -57,7 +59,7 @@ export class Entity {
 	}
 
 
-	getRoot() {
+	getRoot(): Entity {
 		if (this.#parent) {
 			return this.#parent.getRoot();
 		} else {
@@ -65,7 +67,7 @@ export class Entity {
 		}
 	}
 
-	addChild(child) {
+	addChild(child: Entity): void {
 		this.#childs.add(child);
 		child.#parent = this;
 		this.dispatchUpdate();
@@ -75,7 +77,7 @@ export class Entity {
 		Controller.dispatchEvent(new CustomEvent(EVENT_ENTITY_UPDATED, { detail: this }));
 	}
 
-	removeChild(child) {
+	removeChild(child: Entity): void {
 		if (this.#childs.has(child)) {
 			this.#childs.delete(child);
 			child.#parent = null;
@@ -94,17 +96,17 @@ export class Entity {
 		}
 	}
 
-	setAttributes(json) {
+	setAttributes(json: JSONObject): void {
 		//console.log(json);
-		for (const attributeJSON of json.attributes) {
+		for (const attributeJSON of json.attributes as JSONArray) {
 			//console.info(attributeJSON);
-			const attribute = new EntityAttribute(attributeJSON);
-			this.#attributes.set(attributeJSON.name.toLowerCase(), attribute);
+			const attribute = new EntityAttribute(attributeJSON as any);
+			this.#attributes.set(((attributeJSON as JSONObject).name as string).toLowerCase(), attribute);
 			//console.info(attribute);
 		}
 	}
 
-	addAttribute(attribute) {
+	addAttribute(attribute: EntityAttribute) {
 		this.#attributes.set(attribute.getName().toLowerCase(), attribute);
 	}
 
@@ -112,14 +114,16 @@ export class Entity {
 		return this.#attributes;
 	}
 
+	/*
 	#declareAttribute(attribute, multiple) {
 		if (!this._attributes.has(attribute)) {
 			let att = new EntityAttribute(multiple);
 			this._attributes.set(attribute, att);
 		}
 	}
+	*/
 
-	setAttribute(name, value) {
+	setAttribute(name: string, value: any) {
 		const attribute = this.#attributes.get(name.toLowerCase());
 		if (!attribute) {
 			console.error(`attribute ${name} not found in Entity.setAttribute()`, this);
@@ -130,8 +134,9 @@ export class Entity {
 		this.dispatchUpdate();
 	}
 
-	hasAttribute(attribute) {
+	hasAttribute(attribute: EntityAttribute) {
 		throw 'TODO';
+		/*
 		let attrib = this._attributes.get(attribute);
 		if (!attrib) {
 			return false;
@@ -142,26 +147,27 @@ export class Entity {
 				return true;
 			}
 		}
+		*/
 	}
 
-	getAttribute(name) {
+	getAttribute(name: string) {
 		return this.#attributes.get(name.toLowerCase());
 	}
 
-	removeAttribute(attribute) {
+	removeAttribute(attribute: string): void {
 		throw 'Error';
-		this._attributes.delete(attribute);
+		//this._attributes.delete(attribute);
 	}
 
-	removeValues(name) {
+	removeValues(name: string): void {
 		this.#attributes.get(name.toLowerCase())?.clear();
 	}
 
-	getAttributeValue(name) {
+	getAttributeValue(name: string) {
 		return this.#attributes.get(name.toLowerCase())?.getValue();
 	}
 
-	isValid(errors = new set()) {
+	isValid(errors = new Set()) {
 		this.check(errors);
 		for (let child of this.#childs) {
 			child.isValid(errors);
@@ -169,14 +175,14 @@ export class Entity {
 		return errors;
 	}
 
-	check(errors) {
+	check(errors: Set<any>) {
 	}
 
 	write() {
 		return true;
 	}
 
-	getTemplate(name) {
+	getTemplate(name: string): any {
 		for (const child of this.#childs) {
 			const template = child.getTemplate(name);
 			if (template) {

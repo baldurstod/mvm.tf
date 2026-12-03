@@ -1,16 +1,16 @@
-import { Entity } from './entity';
-
 import itemAttributes from '../../json/attributes/itemattributes.json';
+import { Entity } from './entity';
 import { EntityAttribute } from './entityattribute';
 
 export class ItemAttributes extends Entity {
-	constructor() {
-		super();
+	isItemAttributes = true as const;
+
+	constructor(name: string) {
+		super(name);
 		this.setAttributes(itemAttributes);
-		this.isItemAttributes = true;
 	}
 
-	setAttribute(name, value) {
+	setAttribute(name: string, value: any) {
 		let attribute = this.getAttribute(name);
 		if (!attribute) {
 			// It's an item attribute

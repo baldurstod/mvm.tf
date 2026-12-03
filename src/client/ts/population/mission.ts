@@ -1,16 +1,17 @@
-import { Entity } from './entity';
-
 import mission from '../../json/attributes/mission.json';
+import { Entity } from './entity';
+import { Spawner } from './spawners/spawner';
 
 export class Mission extends Entity {
-	#spawner;
-	constructor() {
-		super();
+	isMission = true as const;
+	#spawner?: Spawner;
+
+	constructor(name: string) {
+		super(name);
 		this.setAttributes(mission);
-		this.isMission = true;
 	}
 
-	setSpawner(spawner) {
+	setSpawner(spawner: Spawner) {
 		this.#spawner?.remove();
 		this.addChild(spawner);
 		this.#spawner = spawner;

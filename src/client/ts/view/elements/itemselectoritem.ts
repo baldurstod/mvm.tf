@@ -1,12 +1,10 @@
-import { createElement, hide, show } from 'harmony-ui';
+import { createElement } from 'harmony-ui';
 import { INVENTORY_PATH } from '../../constants';
 
 export const ItemManagerItemEventTarget = new EventTarget();
 
 const SELECTED_CLASS = 'item-manager-item-selected';
 const CONFLICTING_CLASS = 'item-manager-item-interfere';
-
-const WORKSHOP_URL = 'http://steamcommunity.com/sharedfiles/filedetails/?id=';
 
 export class HTMLItemSelectorItem extends HTMLElement {
 	#template;
@@ -25,7 +23,7 @@ export class HTMLItemSelectorItem extends HTMLElement {
 				}
 			});
 		};
-		new IntersectionObserver(callback, { threshold:0.5 }).observe(this);
+		new IntersectionObserver(callback, { threshold: 0.5 }).observe(this);
 	}
 
 	set template(template) {
@@ -51,7 +49,7 @@ export class HTMLItemSelectorItem extends HTMLElement {
 			this.#createHTML();
 
 			let item = this.#template;
-			if (this.#template?.imageInventory?.substring(0, 4)=='http') {
+			if (this.#template?.imageInventory?.substring(0, 4) == 'http') {
 				this.#itemIconDiv.src = this.#template?.imageInventory;
 			} else {
 				this.#itemIconDiv.src = INVENTORY_PATH + this.#template?.imageInventory?.toLowerCase() + '.png';
@@ -62,8 +60,8 @@ export class HTMLItemSelectorItem extends HTMLElement {
 
 	#createHTML() {
 		this.setAttribute('title', this.#template.name);
-		this.#itemNameDiv = createElement('div', {class:'item-manager-item-name'});
-		this.#itemIconDiv = createElement('img', {class:'icon'});
+		this.#itemNameDiv = createElement('div', { class: 'item-manager-item-name' });
+		this.#itemIconDiv = createElement('img', { class: 'icon' });
 		this.append(this.#itemIconDiv, this.#itemNameDiv);
 
 		let item = this.#template;

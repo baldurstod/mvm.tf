@@ -1,15 +1,13 @@
 import { createElement, hide, toggle } from 'harmony-ui';
-import { getClassIcon } from './classicon';
-
 import '../../../css/classiconselector.css';
-
 import classIcons from '../../../json/datas/classicons.json';
+import { getClassIcon } from './classicon';
 
 export class HTMLClassIcon extends HTMLElement {
 	#doOnce = true;
 	#htmlSelected;
-	static #htmlSelector;
-	static #current;
+	static #htmlSelector: HTMLDivElement;
+	static #current: HTMLClassIcon;
 
 	static {
 		HTMLClassIcon.#htmlSelector = createElement('div', {

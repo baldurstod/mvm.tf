@@ -1,10 +1,11 @@
 import { createElement } from 'harmony-ui';
-import { Spawner } from './spawner';
+import botAttributes from '../../../json/attributes/bot.json';
 import { Controller } from '../../controller';
 import { EVENT_FOCUS_ENTITY } from '../../controllerevents';
 import { getClassIcon } from '../../view/elements/classicon';
+import { Spawner } from './spawner';
 
-import botAttributes from '../../../json/attributes/bot.json';
+type BotClass = 'scout' | 'sniper' | 'soldier' | 'demoman' | 'medic' | 'heavyweapons' | 'pyro' | 'spy' | 'engineer';
 
 const CLASS_TO_ICON = {
 	'scout': 'scout',
@@ -19,17 +20,17 @@ const CLASS_TO_ICON = {
 }
 
 export class BotSpawner extends Spawner {
-	#templateName;
-	#template;
+	isBotSpawner = true as const;
+	#templateName: string = '';
+	//#template;
 	constructor() {
 		super();
 		this.setAttributes(botAttributes);
 		//super.setAttribute('Class', 'Scout');
 		//super.setAttribute('ClassIcon', 'scout');
-		this.isBotSpawner = true;
 	}
 
-	setAttribute(name, value) {
+	setAttribute(name: string, value: string) {
 		switch (name.toLowerCase()) {
 			case 'class':
 				let valueLower = value.toLowerCase();
@@ -41,7 +42,7 @@ export class BotSpawner extends Spawner {
 				break;
 			case 'template':
 				this.#templateName = value.toLowerCase();
-				this.#template = null;
+				//this.#template = null;
 				//console.info(value, this.getRoot());
 				break;
 		}
@@ -49,10 +50,10 @@ export class BotSpawner extends Spawner {
 		super.setAttribute(name, value);
 	}
 
-	getIcon() {
+	getIcon(): string {
 		const classIcon = this.getAttributeValue('ClassIcon')?.toLowerCase();
 		const className = this.getAttributeValue('Class')?.toLowerCase();
-		return classIcon ?? CLASS_TO_ICON[className] ?? '';
+		return classIcon ?? CLASS_TO_ICON[className as BotClass] ?? '';
 	}
 
 	getIcons() {
@@ -64,7 +65,7 @@ export class BotSpawner extends Spawner {
 		});
 	}
 
-	getAttributeValue(name) {
+	getAttributeValue(name: string) {
 		// First look at the defined value
 		const attribute = this.getAttribute(name);
 		if (attribute && !attribute.isDefault()) {

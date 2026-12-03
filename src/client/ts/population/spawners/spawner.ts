@@ -2,20 +2,17 @@ import { createElement } from 'harmony-ui';
 import { Entity } from '../entity';
 
 export class Spawner extends Entity {
-	static #spawners = new Map();
-	constructor() {
-		super();
-		this.isSpawner = true;
-	}
+	isSpawner = true as const;
+	static #spawners = new Map<string, typeof Spawner>();
 
-	static registerSpawner(spawnerClass) {
+	static registerSpawner(spawnerClass: typeof Spawner) {
 		this.#spawners.set(spawnerClass.getSpawnerName(), spawnerClass);
 	}
 
-	static getSpawner(name) {
+	static getSpawner(name: string) {
 		const spawnerClass = this.#spawners.get(name);
 		if (spawnerClass) {
-			return new spawnerClass();
+			return new spawnerClass('');
 		}
 	}
 
@@ -23,8 +20,9 @@ export class Spawner extends Entity {
 		return createElement('div');
 	}
 
-	getSpawnerName() {
-		return this.constructor.getSpawnerName();
+	static getSpawnerName(): string {
+		throw new Error('override me');
+		//return this.constructor.getSpawnerName();
 	}
 
 	isSingleSpawner() {

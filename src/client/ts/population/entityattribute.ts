@@ -1,15 +1,19 @@
 import { DEFAULT_VALUE_FOR_TYPE } from './constants';
 
+export type EntityAttributeType = 'integer' | 'float' | 'string';
+export type EntityAttributeValue = any | Set<any>;
+
 export class EntityAttribute {
-	#name;
-	#type;
-	#value;
+	#name: string;
+	#type: EntityAttributeType;
+	#value: EntityAttributeValue;
 	#min;
 	#max;
 	#list;
-	#multiple;
+	#multiple: boolean;
 	#default;
-	constructor({ name, type = 'string', default: value, min, max, list, multiple = false } = {}) {
+
+	constructor({ name, type = 'string', default: value, min, max, list, multiple = false }: { name: string, type: EntityAttributeType, default?: any, min?: number, max?: number, list?: any, multiple?: boolean }) {
 		this.#name = name;
 		this.#type = type;
 		this.#min = min;
@@ -37,7 +41,7 @@ export class EntityAttribute {
 		}
 	}
 
-	setValue(value) {
+	setValue(value: any) {
 		switch (this.#type) {
 			case 'integer':
 				value = Number.parseInt(value);
@@ -81,7 +85,7 @@ export class EntityAttribute {
 		return this.#multiple;
 	}
 
-	removeValue(value) {
+	removeValue(value: any) {
 		if (this.#multiple) {
 			this.#value.delete(value);
 		} else {

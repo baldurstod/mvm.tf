@@ -1,26 +1,25 @@
 import { closeSVG } from 'harmony-svg';
 import { createElement, toggle } from 'harmony-ui';
+import '../../css/entity.css';
 import { Controller } from '../controller';
 import { EVENT_ENTITY_UPDATED, EVENT_MAP_CHANGED, EVENT_REMOVE_ENTITY } from '../controllerevents';
+import { Entity } from '../population/entity';
 import { getMap } from '../population/maps';
-
 export { HTMLClassIcon } from './elements/classiconselector';
-export { HTMLTagSelector } from './elements/tagselector';
 export { HTMLItemSelector } from './elements/itemselector';
-
-import '../../css/entity.css';
+export { HTMLTagSelector } from './elements/tagselector';
 
 const TEMPLATE_LIST_ID = `entity-attribute-template-list`;
 
 export class EntityView {
 	#htmlInitialized = false;
-	#htmlElement;
-	#htmlTitle;
-	#htmlEssentialAttributes;
+	#htmlElement?: HTMLDivElement;
+	#htmlTitle?: HTMLDivElement;
+	#htmlEssentialAttributes?: HTMLDivElement;
 	#htmlAttributes;
 	#htmlMoreAttributes;
 	#htmlAttributesInputs = new Map();
-	#htmlChilds;
+	#htmlChilds?: HTMLDivElement;
 	#entity;
 	#attributeTemplates;
 	static #dataListID = 0;
@@ -52,13 +51,13 @@ export class EntityView {
 		}*/
 	}
 
-	constructor(attributeTemplates, entity) {
+	constructor(attributeTemplates, entity: Entity) {
 		this.#attributeTemplates = attributeTemplates;
 		this.#entity = entity;
 		Controller.addEventListener(EVENT_ENTITY_UPDATED, event => this.#entityUpdated(event.detail));
 	}
 
-	setEntity(entity) {
+	setEntity(entity: Entity) {
 		this.#entity = entity;
 		this.updateHTML();
 	}
@@ -263,7 +262,7 @@ export class EntityView {
 		this.#htmlAttributesInputs.set(attributeTemplate.name, htmlAttributeInput);
 
 		createElement('div', {
-			parent: attributeTemplate.essential ? this.#htmlEssentialAttributes :  this.#htmlAttributes,
+			parent: attributeTemplate.essential ? this.#htmlEssentialAttributes : this.#htmlAttributes,
 			childs: [
 				createElement('label', {
 					childs: [
